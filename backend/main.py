@@ -1,5 +1,9 @@
 from fastapi import FastAPI
 from schemas import BookCreate 
+from database import Base, engine 
+from models import Book
+
+Base.metadata.create_all(engine)
 app = FastAPI()
 books = []
 
