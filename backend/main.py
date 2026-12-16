@@ -7,9 +7,6 @@ Base.metadata.create_all(engine)
 app = FastAPI()
 books = []
 
-@app.get("/")
-def say_hello():
-        return {"message": "Hello from my bookshelf!"}
 
 @app.get("/books")
 def get_books():
