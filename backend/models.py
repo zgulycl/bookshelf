@@ -30,8 +30,7 @@ class Book(Base):
 
 #------------------------------------------------------
 # PROFILE TABLE
-class Profile(Base):
-    __tablename__ = "profile"
+
 
     
     
