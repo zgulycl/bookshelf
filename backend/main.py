@@ -72,8 +72,10 @@ def delete_book(id: int, current_user = Depends(get_current_user)):
 @app.post("/profile", response_model = ProfileRead)
 def create_profile(profile: ProfileCreate):
     with Session(engine) as session: 
-        existing_profile = session.scalars(select(Profile)).first()
-        if existing_profile is None: 
+        existing_profile = session.scalars(select(Profile).where(Profile.email == profile.email)).first()
+        if existing_profile is not None: 
+            raise HTTPException(status_code = 409, detail = "Email is in use")
+        else:
             prof_dict = profile.model_dump(exclude = {"password"})
             hashed_password = password_hash.hash(profile.password)
             new_profile = Profile(**prof_dict, hashed_password = hashed_password)
@@ -81,8 +83,6 @@ def create_profile(profile: ProfileCreate):
             session.commit()
             session.refresh(new_profile)
             return new_profile 
-        else:
-            raise HTTPException(status_code = 409, detail = "Profile already exists")
 
 @app.patch("/profile",response_model = ProfileRead)
 def update_profile(profile: ProfileUpdate, current_user = Depends(get_current_user)):
@@ -90,6 +90,9 @@ def update_profile(profile: ProfileUpdate, current_user = Depends(get_current_us
         saved_profile = session.scalars(select(Profile).where(Profile.id == current_user.id)).first()
         if saved_profile is None: 
             raise HTTPException(status_code = 404, detail = "Profile does not exist")
+        email_owner = session.scalars(select(Profile).where(Profile.email == profile.email, Profile.id != current_user.id)).first()
+        if email_owner is not None:
+            raise HTTPException(status_code = 409, detail = "Email is in use")
         changes = profile.model_dump(exclude_unset= True) #Only keep the changed values
         for key, value in changes.items():
             setattr(saved_profile, key, value) #apply them one by one
