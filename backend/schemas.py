@@ -1,12 +1,17 @@
 from pydantic import BaseModel, EmailStr
 from datetime import date , datetime 
+from typing import Literal
+
+
 
 #---------------------------
+genre = Literal["Action & Adventure", "Classic","Crime & Mystery", "Fantasy" "Horror","Romance", "Sci-Fi", "Thriller & Suspense", 
+     "Danmei", "Baihe", "Manga", "Manhwa", "Manhua", "BL", "GL", "Historical", "Wuxia", "Xianxia", "Xuanhuan"]
 # CREATE BOOK 
 class BookCreate(BaseModel):
     title: str
     author: str | None = None
-    genres: list[str] = []
+    genres: list[genre] = []
     volume: int | None = None 
     series: str | None = None
     start_date: date | None = None
@@ -22,7 +27,7 @@ class BookCreate(BaseModel):
 class BookUpdate(BaseModel):
     title: str | None = None 
     author: str | None = None
-    genres: list[str] | None = None 
+    genres: list[genre] | None = None 
     volume: int | None = None 
     series: str | None = None
     start_date: date | None = None
@@ -40,7 +45,7 @@ class BookRead(BaseModel):
     id: int 
     title: str 
     author: str | None 
-    genres: list[str] 
+    genres: list[genre] 
     volume: int | None 
     series: str | None 
     start_date: date | None 

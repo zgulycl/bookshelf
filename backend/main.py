@@ -1,14 +1,11 @@
 from pwdlib import PasswordHash
 import random 
 
-from fastapi import FastAPI
-from fastapi import HTTPException
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-
+from fastapi import FastAPI, HTTPException, Depends
 from schemas import BookCreate, BookUpdate, BookRead, ProfileCreate, ProfileRead, ProfileUpdate, Login
 from database import Base, engine 
 from models import Book, Profile
-from auth import create_token
+from auth import create_token, get_current_user
 
 from sqlalchemy import select
 from sqlalchemy.orm.session import Session
@@ -22,20 +19,20 @@ password_hash = PasswordHash.recommended()
 #------------------------------------------------------------------------
 
 @app.post("/books")
-def add_book(book: BookCreate):
+def add_book(book: BookCreate, current_user = Depends(get_current_user)):
     with Session(engine) as session:
         book_color = random.choice(["book-green", "book-blue", "book-red"])
         book_dict = book.model_dump()
-        new_book = Book(**book_dict, color = book_color)
+        new_book = Book(**book_dict, color = book_color, owner_id = current_user.id)
         session.add(new_book)
         session.commit()
         session.refresh(new_book)
         return new_book 
 
 @app.patch("/books/{id}")
-def update_book(id: int , book: BookUpdate):
+def update_book(id: int , book: BookUpdate, current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        saved_book = session.get(Book, id)
+        saved_book = session.scalars(select(Book).where(Book.id == id ,Book.owner_id == current_user.id)).first()
         if saved_book is None: 
             raise HTTPException(status_code = 404, detail = "Book not found")
         changes = book.model_dump(exclude_unset= True) #Only keep the changed values
@@ -47,23 +44,23 @@ def update_book(id: int , book: BookUpdate):
         return saved_book 
 
 @app.get("/books")
-def get_books():
+def get_books(current_user = Depends(get_current_user)):
     with Session(engine) as session: 
-        books = session.scalars(select(Book).order_by(Book.created_at)).all()
+        books = session.scalars(select(Book).where(Book.owner_id == current_user.id).order_by(Book.created_at)).all()
         return books 
         
 @app.get("/books/{id}")
-def get_book(id: int):
+def get_book(id: int, current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        book = session.get(Book, id)
+        book = session.scalars(select(Book).where(Book.id == id ,Book.owner_id == current_user.id)).first()
         if book is None: 
             raise HTTPException(status_code = 404, detail = "Book not found")
         return book 
 
 @app.delete("/books/{id}")
-def delete_book(id: int):
+def delete_book(id: int, current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        book = session.get(Book, id)
+        book = session.scalars(select(Book).where(Book.id == id ,Book.owner_id == current_user.id)).first()
         if book is None: 
             raise HTTPException(status_code = 404, detail = "Book not found")
         session.delete(book)
@@ -88,9 +85,9 @@ def create_profile(profile: ProfileCreate):
             raise HTTPException(status_code = 409, detail = "Profile already exists")
 
 @app.patch("/profile",response_model = ProfileRead)
-def update_profile(profile: ProfileUpdate):
+def update_profile(profile: ProfileUpdate, current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        saved_profile = session.scalars(select(Profile)).first()
+        saved_profile = session.scalars(select(Profile).where(Profile.id == current_user.id)).first()
         if saved_profile is None: 
             raise HTTPException(status_code = 404, detail = "Profile does not exist")
         changes = profile.model_dump(exclude_unset= True) #Only keep the changed values
@@ -102,17 +99,13 @@ def update_profile(profile: ProfileUpdate):
         return saved_profile 
         
 @app.get("/profile", response_model = ProfileRead)
-def get_profile():
-    with Session(engine) as session:
-        profile = session.scalars(select(Profile)).first() #this will change
-        if profile is None: 
-            raise HTTPException(status_code = 404, detail = "Profile not found")
-        return profile 
+def get_profile(current_user = Depends(get_current_user)):
+    return current_user 
 
 @app.delete("/profile")
-def delete_profile():
+def delete_profile(current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        profile = session.scalars(select(Profile)).first()
+        profile = session.scalars(select(Profile).where(Profile.id == current_user.id)).first()
         if profile is None: 
             raise HTTPException(status_code = 404, detail = "Profile not found")
         session.delete(profile)
