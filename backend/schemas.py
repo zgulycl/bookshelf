@@ -1,9 +1,9 @@
-from pydantic import BaseModel
-from datetime import date 
+from pydantic import BaseModel, EmailStr
+from datetime import date , datetime 
 
 
 #---------------------------
-# BOOKCREATE SCHEMA
+# CREATE BOOK 
 class BookCreate(BaseModel):
     title: str
     author: str | None = None
@@ -18,9 +18,8 @@ class BookCreate(BaseModel):
     page_count: int | None = None 
     show_on_profile: bool = False 
     link: str | None = None
-    color: str | None = None 
 
-#BOOKUPDATE SCHEMA
+#UPDATE BOOK
 class BookUpdate(BaseModel):
     title: str | None = None 
     author: str | None = None
@@ -35,8 +34,42 @@ class BookUpdate(BaseModel):
     page_count: int | None = None 
     show_on_profile: bool | None = None 
     link: str | None = None
-    color: str | None = None 
+    
+
+#READ BOOK 
+class BookRead(BaseModel): 
+    id: int 
+    title: str 
+    author: str | None 
+    genres: list[str] 
+    volume: int | None 
+    series: str | None 
+    start_date: date | None 
+    end_date: date | None 
+    tags: list[str] 
+    notes: str |None 
+    word_count: int | None 
+    page_count: int | None 
+    link: str | None 
+    show_on_profile: bool 
+    color: str | None 
+    file_path: str | None 
+    created_at: datetime 
 
 #-------------------------------
-   
+#PROFILE CREATE 
+class ProfileCreate(BaseModel):
+    name: str 
+    email: str 
+    password: str
+
+#PROFILE UPDATE
+class ProfileUpdate(BaseModel):
+    name: str |None = None 
+    email: EmailStr |None = None 
+
+#PROFILE READ
+class ProfileRead(BaseModel):
+    name: str 
+    picture_path: str 
     

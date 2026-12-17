@@ -1,23 +1,27 @@
+from sqlalchemy.orm import session
+from pwdlib import PasswordHash
+import random 
+
 from fastapi import FastAPI
 from fastapi import HTTPException
 
-from schemas import BookCreate, BookUpdate
+from schemas import BookCreate, BookUpdate, ProfileCreate, ProfileRead, ProfileUpdate
 from database import Base, engine 
-from models import Book
+from models import Book, Profile
 
 from sqlalchemy import select
 from sqlalchemy.orm.session import Session
 
-
-
 Base.metadata.create_all(engine)
 app = FastAPI()
+password_hash = PasswordHash.recommended()
 
 @app.post("/books")
 def add_book(book: BookCreate):
     with Session(engine) as session:
+        book_color = random.choice(["book-green", "book-blue", "book-red"])
         book_dict = book.model_dump()
-        new_book = Book(**book_dict)
+        new_book = Book(**book_dict, color = book_color)
         session.add(new_book)
         session.commit()
         session.refresh(new_book)
@@ -61,5 +65,49 @@ def delete_book(id: int):
         session.commit()
         return "Book deleted"
     
-    
-    
+@app.post("/profile", response_model = ProfileRead)
+def create_profile(profile: ProfileCreate):
+    with Session(engine) as session: 
+        existing_profile = session.scalars(select(Profile)).first()
+        if existing_profile is None: 
+            prof_dict = profile.model_dump(exclude = {"password"})
+            hashed_password = password_hash.hash(profile.password)
+            new_profile = Profile(**prof_dict, hashed_password = hashed_password)
+            session.add(new_profile)
+            session.commit()
+            session.refresh(new_profile)
+            return new_profile 
+        else:
+            raise HTTPException(status_code = 409, detail = "Profile already exists")
+
+@app.patch("/profile",response_model = ProfileRead)
+def update_profile(profile: ProfileUpdate):
+    with Session(engine) as session:
+        saved_profile = session.scalars(select(Profile)).first()
+        if saved_profile is None: 
+            raise HTTPException(status_code = 404, detail = "Profile does not exist")
+        changes = profile.model_dump(exclude_unset= True) #Only keep the changed values
+        for key, value in changes.items():
+            setattr(saved_profile, key, value) #apply them one by one
+        session.add(saved_profile)
+        session.commit()
+        session.refresh(saved_profile)
+        return saved_profile 
+        
+@app.get("/profile", response_model = ProfileRead)
+def get_profile():
+    with Session(engine) as session:
+        profile = session.scalars(select(Profile)).first()
+        if profile is None: 
+            raise HTTPException(status_code = 404, detail = "Profile not found")
+        return profile 
+
+@app.delete("/profile")
+def delete_profile():
+    with Session(engine) as session:
+        profile = session.scalars(select(Profile)).first()
+        if profile is None: 
+            raise HTTPException(status_code = 404, detail = "Profile not found")
+        session.delete(profile)
+        session.commit()
+        return "Profile deleted"
