@@ -1,7 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from datetime import date , datetime 
 
-
 #---------------------------
 # CREATE BOOK 
 class BookCreate(BaseModel):
@@ -60,7 +59,7 @@ class BookRead(BaseModel):
 #PROFILE CREATE 
 class ProfileCreate(BaseModel):
     name: str 
-    email: str 
+    email: EmailStr 
     password: str
 
 #PROFILE UPDATE
@@ -71,5 +70,11 @@ class ProfileUpdate(BaseModel):
 #PROFILE READ
 class ProfileRead(BaseModel):
     name: str 
-    picture_path: str 
+    picture_path: str | None 
+
+#--------------------------------
+
+class Login(BaseModel):
+    email: EmailStr 
+    password: str 
     

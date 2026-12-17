@@ -1,13 +1,14 @@
-from sqlalchemy.orm import session
 from pwdlib import PasswordHash
 import random 
 
 from fastapi import FastAPI
 from fastapi import HTTPException
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 
-from schemas import BookCreate, BookUpdate, ProfileCreate, ProfileRead, ProfileUpdate
+from schemas import BookCreate, BookUpdate, BookRead, ProfileCreate, ProfileRead, ProfileUpdate, Login
 from database import Base, engine 
 from models import Book, Profile
+from auth import create_token
 
 from sqlalchemy import select
 from sqlalchemy.orm.session import Session
@@ -15,6 +16,10 @@ from sqlalchemy.orm.session import Session
 Base.metadata.create_all(engine)
 app = FastAPI()
 password_hash = PasswordHash.recommended()
+
+
+
+#------------------------------------------------------------------------
 
 @app.post("/books")
 def add_book(book: BookCreate):
@@ -64,6 +69,8 @@ def delete_book(id: int):
         session.delete(book)
         session.commit()
         return "Book deleted"
+
+#-----------------------------------------------------
     
 @app.post("/profile", response_model = ProfileRead)
 def create_profile(profile: ProfileCreate):
@@ -97,7 +104,7 @@ def update_profile(profile: ProfileUpdate):
 @app.get("/profile", response_model = ProfileRead)
 def get_profile():
     with Session(engine) as session:
-        profile = session.scalars(select(Profile)).first()
+        profile = session.scalars(select(Profile)).first() #this will change
         if profile is None: 
             raise HTTPException(status_code = 404, detail = "Profile not found")
         return profile 
@@ -111,3 +118,19 @@ def delete_profile():
         session.delete(profile)
         session.commit()
         return "Profile deleted"
+
+#-------------------------------------------------------------------
+
+@app.post("/login")
+def check_user(user: Login):
+    with Session(engine) as session: 
+        saved_user = session.scalars(select(Profile).where(Profile.email == user.email)).first()
+        if saved_user is None: 
+            raise HTTPException(status_code = 401, detail = "Incorrect password or email")
+        valid = password_hash.verify(user.password, saved_user.hashed_password)
+        if valid is False:
+            raise HTTPException(status_code = 401, detail = "Incorrect password or email")
+        token = create_token(saved_user.id)
+        return {"access_token": token , "token_type": "bearer"}
+            
+            

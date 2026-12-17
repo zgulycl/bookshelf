@@ -9,7 +9,7 @@ class Book(Base):
     __tablename__ = "books"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    owner_id: Mapped[int] = mapped_column(ForeignKey("owners.id", ondelete="CASCADE"))
+    owner_id: Mapped[int] = mapped_column(ForeignKey("profile.id", ondelete="CASCADE"))
     title: Mapped[str]
     author: Mapped[str | None]
     genres: Mapped[list[str]] = mapped_column(ARRAY(String))
@@ -41,6 +41,3 @@ class Profile(Base):
     hashed_password: Mapped[str]
     
 #-----------------------------------------------------
-    
-    
-    
