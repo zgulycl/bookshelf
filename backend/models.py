@@ -36,7 +36,6 @@ class Profile(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
-    picture_path: Mapped[str | None]
     email: Mapped[str] = mapped_column(unique = True)
     hashed_password: Mapped[str]
     

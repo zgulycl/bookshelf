@@ -75,7 +75,6 @@ class ProfileUpdate(BaseModel):
 #PROFILE READ
 class ProfileRead(BaseModel):
     name: str 
-    picture_path: str | None 
 
 #--------------------------------
 
