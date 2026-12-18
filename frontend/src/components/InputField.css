@@ -1,0 +1,22 @@
+.input-field{display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--color-panel);
+    border-radius: 12px;
+    height:58px;
+    width: 272px;
+    padding: 0 16px;
+    box-sizing: border-box;}
+
+.input-field img{width: 20px;}
+
+.input-field input{background: none;
+    border: none;
+    outline: none;
+    color: var(--color-text);
+    font-family: inherit;
+    flex: 1;
+}
+
+.input-field input::placeholder{color: var(--color-muted);
+    font-size: 16px;}

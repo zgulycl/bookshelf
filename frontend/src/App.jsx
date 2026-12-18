@@ -1,3 +1,6 @@
+import WelcomePage from "./pages/WelcomePage";
+
 export default function App() {
-  return <h1>Bookshelf</h1>;
+  return <WelcomePage />;
 }
+

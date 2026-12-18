@@ -1,9 +1,10 @@
 :root{--color-bg: #45203D;
-    --color-panel: #622F58;
+    --color-panel: #623058;
     --color-muted: #997A93;
     --color-accent: #CA59B3;
     --color-text: #FFFFFF;}
 
 body{ background-color :var(--color-bg);
     color : var(--color-muted);
-    margin: 0;}
+    margin: 0;
+    font-family: Inter, sans-serif;}
