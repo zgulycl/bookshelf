@@ -5,7 +5,7 @@ A Digital Library with aesthetic visuals and cozy mood.
 
 ## Built with
 - Python, FastAPI, PostgreSQL
-- HTML, CSS, JavaScript (coming soon)
+- Flutter, Dart
 
 ## How to run
 1. Open Postgres.app
