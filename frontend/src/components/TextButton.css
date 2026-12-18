@@ -1,0 +1,9 @@
+.text-button{
+    background:none;
+    border: none;
+    padding: 0;
+    color: var(--color-muted);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}

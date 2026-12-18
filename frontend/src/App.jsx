@@ -1,6 +1,12 @@
+import { Routes, Route } from "react-router";
 import WelcomePage from "./pages/WelcomePage";
+import LoginPage from "./pages/LoginPage";
 
 export default function App() {
-  return <WelcomePage />;
+  return (
+    <Routes>
+      <Route path="/" element={<WelcomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+    </Routes>
+  );
 }
-

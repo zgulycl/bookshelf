@@ -1,6 +1,6 @@
 import './InputField.css'
 
-export default function InputField(icon, type, placeholder) {
+export default function InputField({icon, type, placeholder}) {
   return ( 
     <div className='input-field'>
       <img src={icon} alt="" />

@@ -1,0 +1,23 @@
+.login-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 12px;
+  position: relative;
+}
+
+.login-greeting{color: var(--color-muted);
+    font-size: 12px;
+    margin: 0;}
+
+.password-group{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.login-page .button{height: 58px;
+    width: 272px;}
