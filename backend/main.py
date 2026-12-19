@@ -2,7 +2,7 @@ from pwdlib import PasswordHash
 import random 
 
 from fastapi import FastAPI, HTTPException, Depends
-from schemas import BookCreate, BookUpdate, BookRead, ProfileCreate, ProfileRead, ProfileUpdate, Login
+from schemas import BookCreate, BookUpdate, ProfileCreate, ProfileRead, ProfileUpdate, Login
 from database import Base, engine 
 from models import Book, Profile
 from auth import create_token, get_current_user
