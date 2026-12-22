@@ -7,8 +7,8 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm.session import Session
-from database import Base, engine 
-from models import Book, Profile
+from database import engine 
+from models import User
 
 
 load_dotenv()
@@ -16,9 +16,9 @@ load_dotenv()
 SECRET_KEY = os.environ["SECRET_KEY"]
 bearer = HTTPBearer()
 
-def create_token(profile_id: int):
+def create_token(user_id: int):
     expires = datetime.now(timezone.utc) + timedelta(days = 1)
-    dict_token = {"sub": str(profile_id), "exp": expires}
+    dict_token = {"sub": str(user_id), "exp": expires}
     token = jwt.encode(dict_token, SECRET_KEY, algorithm="HS256")
     return token 
 
@@ -29,11 +29,11 @@ def get_current_user(credentials = Depends(bearer)):
         raise HTTPException(status_code=401, detail = "Please log in again")
     profile_id = int(decode_token["sub"])
     with Session(engine) as session: 
-        profile = session.scalars(select(Profile).where(Profile.id == profile_id)).first()
-        if profile is None: 
+        user = session.scalars(select(User).where(User.id == profile_id)).first()
+        if user is None: 
             raise HTTPException(status_code=401, detail = "Profile not found")
         else:
-            return profile
+            return user
             
                 
             

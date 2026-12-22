@@ -2,9 +2,9 @@ from pwdlib import PasswordHash
 import random 
 
 from fastapi import FastAPI, HTTPException, Depends
-from schemas import BookCreate, BookUpdate, ProfileCreate, ProfileRead, ProfileUpdate, Login
+from schemas import BookCreate, BookUpdate, Login, UserCreate, UserUpdate, UserRead
 from database import Base, engine 
-from models import Book, Profile
+from models import Book, User
 from auth import create_token, get_current_user
 
 from sqlalchemy import select
@@ -69,58 +69,58 @@ def delete_book(id: int, current_user = Depends(get_current_user)):
 
 #-----------------------------------------------------
     
-@app.post("/profile", response_model = ProfileRead)
-def create_profile(profile: ProfileCreate):
+@app.post("/user", response_model = UserRead)
+def create_profile(user: UserCreate):
     with Session(engine) as session: 
-        existing_profile = session.scalars(select(Profile).where(Profile.email == profile.email)).first()
+        existing_profile = session.scalars(select(User).where(User.email == user.email)).first()
         if existing_profile is not None: 
             raise HTTPException(status_code = 409, detail = "Email is in use")
         else:
-            prof_dict = profile.model_dump(exclude = {"password"})
-            hashed_password = password_hash.hash(profile.password)
-            new_profile = Profile(**prof_dict, hashed_password = hashed_password)
-            session.add(new_profile)
+            prof_dict = user.model_dump(exclude = {"password"})
+            hashed_password = password_hash.hash(user.password)
+            new_user = User(**prof_dict, hashed_password = hashed_password)
+            session.add(new_user)
             session.commit()
-            session.refresh(new_profile)
-            return new_profile 
+            session.refresh(new_user)
+            return new_user 
 
-@app.patch("/profile",response_model = ProfileRead)
-def update_profile(profile: ProfileUpdate, current_user = Depends(get_current_user)):
+@app.patch("/user",response_model = UserRead)
+def update_profile(user: UserUpdate, current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        saved_profile = session.scalars(select(Profile).where(Profile.id == current_user.id)).first()
-        if saved_profile is None: 
-            raise HTTPException(status_code = 404, detail = "Profile does not exist")
-        email_owner = session.scalars(select(Profile).where(Profile.email == profile.email, Profile.id != current_user.id)).first()
+        saved_user = session.scalars(select(User).where(User.id == current_user.id)).first()
+        if saved_user is None: 
+            raise HTTPException(status_code = 404, detail = "User does not exist")
+        email_owner = session.scalars(select(User).where(User.email == user.email, User.id != current_user.id)).first()
         if email_owner is not None:
             raise HTTPException(status_code = 409, detail = "Email is in use")
-        changes = profile.model_dump(exclude_unset= True) #Only keep the changed values
+        changes = user.model_dump(exclude_unset= True) #Only keep the changed values
         for key, value in changes.items():
-            setattr(saved_profile, key, value) #apply them one by one
-        session.add(saved_profile)
+            setattr(saved_user, key, value) #apply them one by one
+        session.add(saved_user)
         session.commit()
-        session.refresh(saved_profile)
-        return saved_profile 
+        session.refresh(saved_user)
+        return saved_user
         
-@app.get("/profile", response_model = ProfileRead)
+@app.get("/user", response_model = UserRead)
 def get_profile(current_user = Depends(get_current_user)):
     return current_user 
 
-@app.delete("/profile")
+@app.delete("/user")
 def delete_profile(current_user = Depends(get_current_user)):
     with Session(engine) as session:
-        profile = session.scalars(select(Profile).where(Profile.id == current_user.id)).first()
-        if profile is None: 
-            raise HTTPException(status_code = 404, detail = "Profile not found")
-        session.delete(profile)
+        user = session.scalars(select(User).where(User.id == current_user.id)).first()
+        if user is None: 
+            raise HTTPException(status_code = 404, detail = "User not found")
+        session.delete(user)
         session.commit()
-        return "Profile deleted"
+        return "User deleted"
 
 #-------------------------------------------------------------------
 
 @app.post("/login")
 def check_user(user: Login):
     with Session(engine) as session: 
-        saved_user = session.scalars(select(Profile).where(Profile.email == user.email)).first()
+        saved_user = session.scalars(select(User).where(User.email == user.email)).first()
         if saved_user is None: 
             raise HTTPException(status_code = 401, detail = "Incorrect password or email")
         valid = password_hash.verify(user.password, saved_user.hashed_password)

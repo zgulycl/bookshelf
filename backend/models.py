@@ -30,12 +30,12 @@ class Book(Base):
     color: Mapped[str | None]
 
 #------------------------------------------------------
-# PROFILE TABLE
-class Profile(Base):
+# User TABLE
+class User(Base):
     __tablename__ = "profile"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str]
+    name: Mapped[str | None]
     email: Mapped[str] = mapped_column(unique = True)
     hashed_password: Mapped[str]
     

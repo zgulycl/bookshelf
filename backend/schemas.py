@@ -61,20 +61,19 @@ class BookRead(BaseModel):
     created_at: datetime 
 
 #-------------------------------
-#PROFILE CREATE 
-class ProfileCreate(BaseModel):
-    name: str 
+#User CREATE 
+class UserCreate(BaseModel):
     email: EmailStr 
     password: str
 
-#PROFILE UPDATE
-class ProfileUpdate(BaseModel):
+#User UPDATE
+class UserUpdate(BaseModel):
     name: str |None = None 
     email: EmailStr |None = None 
 
-#PROFILE READ
-class ProfileRead(BaseModel):
-    name: str 
+#User READ
+class UserRead(BaseModel):
+    name: str |None = None 
 
 #--------------------------------
 
