@@ -1,12 +1,12 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict
+
 from datetime import date , datetime 
 from typing import Literal
 
-
-
-#---------------------------
-genre = Literal["Action & Adventure", "Classic","Crime & Mystery", "Fantasy" "Horror","Romance", "Sci-Fi", "Thriller & Suspense", 
+genre = Literal["Action & Adventure", "Classic","Crime & Mystery", "Fantasy", "Horror","Romance", "Sci-Fi", "Thriller & Suspense", 
      "Danmei", "Baihe", "Manga", "Manhwa", "Manhua", "BL", "GL", "Historical", "Wuxia", "Xianxia", "Xuanhuan"]
+
+#------------------------------------
 # CREATE BOOK 
 class BookCreate(BaseModel):
     title: str
@@ -20,8 +20,8 @@ class BookCreate(BaseModel):
     notes: str |None = None
     word_count: int | None = None
     page_count: int | None = None 
-    show_on_profile: bool = False 
-    link: str | None = None
+    favorite: bool = False 
+    
 
 #UPDATE BOOK
 class BookUpdate(BaseModel):
@@ -36,12 +36,12 @@ class BookUpdate(BaseModel):
     notes: str |None = None
     word_count: int | None = None
     page_count: int | None = None 
-    show_on_profile: bool | None = None 
-    link: str | None = None
-    
-
+    favorite: bool | None = None 
+   
 #READ BOOK 
 class BookRead(BaseModel): 
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int 
     title: str 
     author: str | None 
@@ -54,30 +54,5 @@ class BookRead(BaseModel):
     notes: str |None 
     word_count: int | None 
     page_count: int | None 
-    link: str | None 
-    show_on_profile: bool 
-    color: str | None 
-    file_path: str | None 
+    favorite: bool 
     created_at: datetime 
-
-#-------------------------------
-#User CREATE 
-class UserCreate(BaseModel):
-    email: EmailStr 
-    password: str
-
-#User UPDATE
-class UserUpdate(BaseModel):
-    name: str |None = None 
-    email: EmailStr |None = None 
-
-#User READ
-class UserRead(BaseModel):
-    name: str |None = None 
-
-#--------------------------------
-
-class Login(BaseModel):
-    email: EmailStr 
-    password: str 
-    
