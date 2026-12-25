@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 
-app = FastAPI(title = "Bookshelf API")
+app = FastAPI(title = "BOOKSHELF API")
 
 app.add_middleware(
     CORSMiddleware,

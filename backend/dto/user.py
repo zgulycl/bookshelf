@@ -22,3 +22,7 @@ class UserRead(BaseModel):
     id: int 
     name: str |None = None 
     email: EmailStr
+
+class TokenResponse(BaseModel):
+    access_token: str 
+    token_type: str 
